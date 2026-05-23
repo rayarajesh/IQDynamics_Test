@@ -1,0 +1,286 @@
+<main class="shell">
+  <aside class="sidebar">
+    <div class="brand-small">
+      <span>HR</span><b>iQ</b>
+    </div>
+
+    <nav class="side-nav" aria-label="Main navigation">
+      <button type="button" title="HR">
+        <svg lucideCircleUserRound></svg>
+        <span>HR</span>
+      </button>
+      <button type="button" title="Leave">
+        <svg lucideCalendar></svg>
+        <span>Leave</span>
+      </button>
+      <button type="button" title="Payroll">
+        <svg lucideBadgeDollarSign></svg>
+        <span>Payroll</span>
+      </button>
+      <button type="button" title="Claims">
+        <svg lucideClipboardList></svg>
+        <span>Claims</span>
+      </button>
+      <button type="button" title="Time">
+        <svg lucideClock></svg>
+        <span>Time</span>
+      </button>
+      <button type="button" title="Learning">
+        <svg lucideGraduationCap></svg>
+        <span>Learning</span>
+      </button>
+      <button type="button" title="Appraisal">
+        <svg lucideClipboardList></svg>
+        <span>Appraisal</span>
+      </button>
+      <button type="button" title="Recruit">
+        <svg lucideUsersRound></svg>
+        <span>Recruit</span>
+      </button>
+      <button type="button" title="Security">
+        <svg lucideShield></svg>
+        <span>Security</span>
+      </button>
+      <button type="button" class="active" title="Global">
+        <svg lucideGlobe></svg>
+        <span>Global</span>
+      </button>
+    </nav>
+  </aside>
+
+  <section class="workspace">
+    <header class="topbar">
+      <div class="brand-large">
+        <span>HR</span><b>iQ</b>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" title="Home"><svg lucideHouse></svg></button>
+        <button type="button" title="Company"><svg lucideBuilding2></svg></button>
+        <button type="button" title="User Settings"><svg lucideUserCog></svg></button>
+        <button type="button" title="Sign out"><svg lucideLogOut></svg></button>
+        <button type="button" class="avatar" title="Profile">
+          <img src="profile-man.svg" alt="Profile">
+          <svg lucideChevronDown class="avatar-caret"></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="title-strip">
+      <h1>NOTIFICATION MESSAGE SETTING</h1>
+      <div class="title-actions">
+        <button type="button" title="Back"><svg lucideArrowLeft></svg></button>
+        <button type="button" title="Favorite"><svg lucideStar></svg></button>
+      </div>
+    </div>
+
+    <div class="content-grid">
+      <section class="message-list" aria-label="Notification messages">
+        <div class="grid-heading">
+          <span>Message ID</span>
+          <span>Subject</span>
+        </div>
+
+        <div class="filter-row">
+          <div class="filter-input">
+            <input placeholder="ID" [value]="messageIdFilter" (input)="setMessageIdFilter($event)" aria-label="Filter Message ID">
+            <svg lucideFilter></svg>
+          </div>
+          <div class="filter-input">
+            <input placeholder="Subject" [value]="subjectFilter" (input)="setSubjectFilter($event)" aria-label="Filter Subject">
+            <svg lucideFilter></svg>
+          </div>
+        </div>
+
+        <div class="message-rows">
+          <ng-container *ngIf="isLoading && messages.length === 0; else messageRows">
+            <div class="state-row">Loading...</div>
+          </ng-container>
+
+          <ng-template #messageRows>
+            <ng-container *ngIf="filteredMessages.length > 0; else noRecords">
+              <button
+                *ngFor="let message of filteredMessages; trackBy: trackMessage"
+                type="button"
+                class="message-row"
+                [class.selected]="message.notificationMessageId === selectedMessageId"
+                (click)="selectMessage(message.notificationMessageId)">
+                <span>{{ message.messageId }}</span>
+                <span>{{ message.notificationSubject }}</span>
+              </button>
+            </ng-container>
+
+            <ng-template #noRecords>
+              <div class="state-row">No records</div>
+            </ng-template>
+          </ng-template>
+        </div>
+      </section>
+
+      <section class="detail-pane" aria-label="Notification data field">
+        <div class="panel-heading">
+          <h2>Notification Data Field</h2>
+          <div class="panel-actions">
+            <button type="button" title="New" (click)="newMessage()"><svg lucidePlus></svg></button>
+            <button type="button" title="Delete" [disabled]="!selectedMessageId || isSaving" (click)="deleteMessage()">
+              <svg lucideTrash2></svg>
+            </button>
+            <button type="button" [title]="selectedMessageId ? 'Update selected message' : 'Create new message'" [disabled]="isSaving" (click)="saveMessage()"><svg lucideSave></svg></button>
+            <button type="button" title="Clear" (click)="newMessage()"><svg lucideX></svg></button>
+          </div>
+        </div>
+
+        <form class="data-form" [formGroup]="form" (ngSubmit)="saveMessage()">
+          <div class="form-row compact">
+            <label><span>*</span> Message ID</label>
+            <input formControlName="messageId" readonly>
+          </div>
+
+          <div class="form-row">
+            <label><span>*</span> Subject</label>
+            <input formControlName="notificationSubject" placeholder="Enter notification subject">
+          </div>
+
+          <div class="form-row channel-row">
+            <label>Channel</label>
+            <div class="radio-group">
+              <label><input type="radio" value="E" formControlName="notificationChannel"> Email</label>
+              <label><input type="radio" value="M" formControlName="notificationChannel"> Mobile</label>
+              <label><input type="radio" value="B" formControlName="notificationChannel"> Both</label>
+            </div>
+          </div>
+
+          <div class="form-row editor-row">
+            <label><span>*</span> Message Body</label>
+            <div class="editor-shell" [class.fullscreen]="isEditorFullScreen">
+              <button type="button" class="fullscreen-button" title="Enter Full Screen Mode" (click)="toggleEditorFullScreen($event)">
+                <svg lucideMaximize2></svg>
+                <span>{{ isEditorFullScreen ? 'Exit Full Screen Mode' : 'Enter Full Screen Mode' }}</span>
+              </button>
+
+              <div class="toolbar" aria-label="Editor toolbar">
+                <button type="button" title="Bold" (mousedown)="runEditorCommand('bold', $event)"><svg lucideBold></svg></button>
+                <button type="button" title="Italic" (mousedown)="runEditorCommand('italic', $event)"><svg lucideItalic></svg></button>
+                <button type="button" title="Underline" (mousedown)="runEditorCommand('underline', $event)"><svg lucideUnderline></svg></button>
+                <button type="button" title="Align left" (mousedown)="runEditorCommand('justifyLeft', $event)"><svg lucideAlignLeft></svg></button>
+                <button type="button" title="Align center" (mousedown)="runEditorCommand('justifyCenter', $event)"><svg lucideAlignCenter></svg></button>
+                <button type="button" title="Align right" (mousedown)="runEditorCommand('justifyRight', $event)"><svg lucideAlignRight></svg></button>
+                <button type="button" title="Justify" (mousedown)="runEditorCommand('justifyFull', $event)"><svg lucideAlignJustify></svg></button>
+                <select aria-label="Format" [value]="selectedFormat" (change)="applyFormat($event)">
+                  <option value="p">Format</option>
+                  <option value="p">Paragraph</option>
+                  <option value="h3">Heading</option>
+                </select>
+                <select aria-label="Font size" [value]="selectedFontSize" (change)="applyFontSize($event)">
+                  <option value="12">12</option>
+                  <option value="14">14</option>
+                  <option value="16">16</option>
+                  <option value="18">18</option>
+                  <option value="20">20</option>
+                </select>
+                <button type="button" title="More"><svg lucideMoreVertical></svg></button>
+              </div>
+
+              <div class="editor-canvas">
+                <ng-container *ngIf="!isCreateMode">
+                  <div class="security-visual" aria-hidden="true">
+                    <div class="window-stack one"></div>
+                    <div class="window-stack two"></div>
+                    <div class="person"></div>
+                    <div class="magnifier"></div>
+                    <div class="lock-card">
+                      <div class="lock-shackle"></div>
+                      <div class="lock-body"></div>
+                    </div>
+                    <div class="gear"></div>
+                  </div>
+                </ng-container>
+                <div
+                  #messageEditor
+                  class="editable-body"
+                  contenteditable="true"
+                  data-placeholder="Type message body here"
+                  (input)="onBodyInput($event)"
+                  aria-label="Message Body"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="repeat-row">
+            <label>Repeat Notification</label>
+            <button
+              type="button"
+              class="switch"
+              [class.on]="repeatEnabled"
+              [attr.aria-pressed]="repeatEnabled"
+              title="Repeat Notification"
+              (click)="setRepeatNotification(!repeatEnabled)">
+              <span></span>
+            </button>
+            <span>{{ repeatEnabled ? 'Yes' : 'No' }}</span>
+          </div>
+
+          <div class="repeat-options" *ngIf="repeatEnabled">
+            <label>
+              Repeat Every
+              <input type="number" min="1" formControlName="repeatEvery">
+            </label>
+            <label>
+              No Of Times
+              <input type="number" min="1" formControlName="noOfTimesToRepeat">
+            </label>
+          </div>
+
+          <button type="submit" class="submit-proxy" tabindex="-1" aria-hidden="true"></button>
+        </form>
+
+        <div class="status-line" aria-live="polite">
+          <ng-container *ngIf="errorMessage; else statusOrSelected">
+            <span class="error">{{ errorMessage }}</span>
+          </ng-container>
+
+          <ng-template #statusOrSelected>
+            <span *ngIf="statusMessage; else selectedLabel">{{ statusMessage }}</span>
+          </ng-template>
+
+          <ng-template #selectedLabel>
+            <span>{{ selectedMessageLabel }}</span>
+          </ng-template>
+        </div>
+      </section>
+    </div>
+
+    <footer class="footer-bar">
+      <span>Powered by: HRIQ | Admin Office SG</span>
+      <nav aria-label="Quick links">
+        <a>Manage Use...</a>
+        <a>Directory...</a>
+        <a>Create New...</a>
+        <a>User Role</a>
+        <a>Manage Wor...</a>
+        <a>Global Sec...</a>
+        <a>Approve E...</a>
+        <a>Administer...</a>
+        <a>Notification...</a>
+        <a>Data Access...</a>
+        <a>Quick Links</a>
+      </nav>
+    </footer>
+  </section>
+
+  <section class="toast-stack" aria-live="polite" aria-label="Notifications">
+    <article
+      *ngFor="let toast of toasts; trackBy: trackToast"
+      class="toast"
+      [class.success]="toast.type === 'success'"
+      [class.error]="toast.type === 'error'"
+      [class.info]="toast.type === 'info'">
+      <div class="toast-mark"></div>
+      <div>
+        <strong>{{ toast.title }}</strong>
+        <span>{{ toast.message }}</span>
+      </div>
+      <button type="button" title="Dismiss" (click)="dismissToast(toast.id)">&times;</button>
+    </article>
+  </section>
+</main>
